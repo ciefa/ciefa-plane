@@ -1,21 +1,21 @@
 services:
   api:
-    image: ciefa/plane-backend-planning:v1.17.0-1
+    image: ciefa/plane-backend-planning:v1.17.0-2
 
   worker:
-    image: ciefa/plane-backend-planning:v1.17.0-1
+    image: ciefa/plane-backend-planning:v1.17.0-2
 
   beat-worker:
-    image: ciefa/plane-backend-planning:v1.17.0-1
+    image: ciefa/plane-backend-planning:v1.17.0-2
 
   automation-consumer:
-    image: ciefa/plane-backend-planning:v1.17.0-1
+    image: ciefa/plane-backend-planning:v1.17.0-2
 
   outbox-poller:
-    image: ciefa/plane-backend-planning:v1.17.0-1
+    image: ciefa/plane-backend-planning:v1.17.0-2
 
   migrator:
-    image: ciefa/plane-backend-planning:v1.17.0-1
+    image: ciefa/plane-backend-planning:v1.17.0-2
 
   web:
     image: ciefa/plane-web-planning:v1.17.0-1
