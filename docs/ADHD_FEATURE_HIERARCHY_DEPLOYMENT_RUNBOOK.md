@@ -25,7 +25,7 @@ docker build \
   --build-arg NEXT_PUBLIC_SPACE_BASE_URL="<current value>" \
   --build-arg NEXT_PUBLIC_SPACE_BASE_PATH="<current value>" \
   --build-arg NEXT_PUBLIC_WEB_BASE_URL="<current value>" \
-  --tag ciefa/plane-web-planning:v1.17.0-1 \
+  --tag ciefa/plane-web-planning:v1.17.0-2 \
   .
 ```
 
