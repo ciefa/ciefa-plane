@@ -154,6 +154,7 @@ export enum EProjectFeatureKey {
   WORK_ITEMS = "work_items",
   CYCLES = "cycles",
   MODULES = "modules",
+  FEATURES = "features",
   VIEWS = "views",
   PAGES = "pages",
   INTAKE = "intake",
