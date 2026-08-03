@@ -12,6 +12,7 @@ export default {
     work_items: "Work items",
     cycles: "Cycles",
     modules: "Modules",
+    features: "Features",
     intake: "Intake",
     drafts: "Drafts",
     favorites: "Favorites",

@@ -1,6 +1,6 @@
 // plane imports
 import { EUserPermissions, EProjectFeatureKey } from "@plane/constants";
-import { CycleIcon, IntakeIcon, ModuleIcon, PageIcon, ViewsIcon, WorkItemsIcon } from "@plane/propel/icons";
+import { CycleIcon, EpicIcon, IntakeIcon, ModuleIcon, PageIcon, ViewsIcon, WorkItemsIcon } from "@plane/propel/icons";
 // components
 import type { TNavigationItem } from "@/components/workspace/sidebar/project-navigation";
 
@@ -44,6 +44,16 @@ export const getProjectFeatureNavigation = (
     access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
     shouldRender: project.module_view,
     sortOrder: 3,
+  },
+  {
+    i18n_key: "sidebar.features",
+    key: EProjectFeatureKey.FEATURES,
+    name: "Features",
+    href: `/${workspaceSlug}/projects/${projectId}/features`,
+    icon: EpicIcon,
+    access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
+    shouldRender: project.module_view,
+    sortOrder: 3.5,
   },
   {
     i18n_key: "sidebar.views",
