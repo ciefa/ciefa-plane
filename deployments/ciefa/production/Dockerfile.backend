@@ -1,0 +1,6 @@
+FROM artifacts.plane.so/makeplane/backend-commercial:v1.17.0
+
+COPY apps/api/plane/planning /code/plane/planning
+COPY deployments/ciefa/production/patch_commercial_backend.py /tmp/patch_commercial_backend.py
+
+RUN python /tmp/patch_commercial_backend.py && rm /tmp/patch_commercial_backend.py

@@ -11,9 +11,9 @@ From the root of `plane-source`:
 
 ```bash
 docker build \
-  --file apps/api/Dockerfile.api \
-  --tag ciefa/plane-backend-planning:v1.17.0-1 \
-  apps/api
+  --file deployments/ciefa/production/Dockerfile.backend \
+  --tag ciefa/plane-backend-planning:v1.17.0-2 \
+  .
 
 docker build \
   --file apps/web/Dockerfile.web \
@@ -37,6 +37,10 @@ docker build --tag ciefa/plane-mcp-planning:v0.2.9-1 .
 
 Use the current Coolify values for every web build argument. Do not infer or
 replace them with placeholders in a real build.
+
+The backend extension image intentionally layers the planning app onto the
+installed commercial v1.17 backend. This retains the `*-ee.sh` entrypoints and
+commercial Django apps referenced by the existing Coolify service definition.
 
 ## 2. Mandatory checkpoint
 
