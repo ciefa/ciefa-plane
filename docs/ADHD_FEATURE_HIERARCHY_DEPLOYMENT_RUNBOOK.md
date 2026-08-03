@@ -72,6 +72,11 @@ external planning endpoints. Test MCP against staging before production.
 
 ## 4. Production rollout
 
+Apply `deployments/ciefa/production/docker-compose.planning.override.yml` on
+top of the existing Plane Compose file. Keep the existing project name and
+environment file so container names, networks, volumes, routes, and secrets are
+preserved.
+
 1. Put the custom backend image on API, worker, beat worker, automation
    consumer, and outbox poller services so every Python process has the same
    model registry.
