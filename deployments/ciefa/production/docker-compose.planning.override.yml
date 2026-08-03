@@ -18,4 +18,4 @@ services:
     image: ciefa/plane-backend-planning:v1.17.0-2
 
   web:
-    image: ciefa/plane-web-planning:v1.17.0-1
+    image: ciefa/plane-web-planning:v1.17.0-2
