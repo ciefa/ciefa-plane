@@ -7,13 +7,12 @@ import os
 from fastmcp import FastMCP
 from fastmcp.server.middleware.logging import StructuredLoggingMiddleware
 from mcp.types import Icon
-
 from plane_mcp.auth import PlaneHeaderAuthProvider, PlaneOAuthProvider
 from plane_mcp.instructions import SERVER_INSTRUCTIONS
 from plane_mcp.storage import build_token_store
 from plane_mcp.tools import register_tools
+from plane_mcp.tools.github_attachments import register_github_attachment_tools
 from plane_mcp.tools.planning import register_planning_tools
-
 
 DEFAULT_ALLOWED_REDIRECT_URIS = [
     "http://localhost:*",
@@ -60,6 +59,7 @@ def get_oauth_mcp(base_path: str = "/") -> FastMCP:
     )
     oauth_mcp.add_middleware(StructuredLoggingMiddleware(include_payloads=True))
     register_tools(oauth_mcp)
+    register_github_attachment_tools(oauth_mcp)
     register_planning_tools(oauth_mcp)
     return oauth_mcp
 
@@ -72,6 +72,7 @@ def get_header_mcp():
     )
     header_mcp.add_middleware(StructuredLoggingMiddleware(include_payloads=True))
     register_tools(header_mcp)
+    register_github_attachment_tools(header_mcp)
     register_planning_tools(header_mcp)
     return header_mcp
 
@@ -83,5 +84,6 @@ def get_stdio_mcp():
     )
     stdio_mcp.add_middleware(StructuredLoggingMiddleware(include_payloads=True))
     register_tools(stdio_mcp)
+    register_github_attachment_tools(stdio_mcp)
     register_planning_tools(stdio_mcp)
     return stdio_mcp

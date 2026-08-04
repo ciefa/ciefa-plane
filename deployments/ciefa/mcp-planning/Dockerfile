@@ -4,3 +4,4 @@ FROM makeplane/plane-mcp-server:v0.2.9
 # configurable redirect allowlist added upstream in v0.2.10.
 COPY server.py /app/plane_mcp/server.py
 COPY planning.py /app/plane_mcp/tools/planning.py
+COPY github_attachments.py /app/plane_mcp/tools/github_attachments.py

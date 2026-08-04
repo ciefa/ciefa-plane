@@ -1,14 +1,46 @@
 # Ciefa Plane MCP planning extension
 
-This image layers nine local planning tools onto
+This image layers nine local planning tools and an authenticated, allowlisted
+private-GitHub attachment tool onto
 `makeplane/plane-mcp-server:v0.2.9` and retains the configurable OAuth redirect
 allowlist needed by remote Codex clients.
 
 Build from this directory:
 
 ```bash
-docker build -t ciefa/plane-mcp-planning:v0.2.9-1 .
+docker build -t ciefa/plane-mcp-planning:v0.2.9-2 .
 ```
 
 The corresponding Plane backend must include `plane.planning` and its
 `planning/0001_initial` migration before these tools are used.
+
+## Private GitHub attachment configuration
+
+`upload_work_item_attachment_from_github` requires both variables:
+
+```text
+PLANE_MCP_GITHUB_TOKEN=<server-side token>
+PLANE_MCP_GITHUB_ALLOWED_REPOSITORIES=ciefa/3d-echoes-of-ether,ciefa/ciefa-plane
+```
+
+Use a fine-grained personal access token or GitHub App installation token with
+only `Contents: read` on the listed repositories. Never place the token in a
+tool argument, source URL, committed file, image layer, or log. The tool targets
+only `api.github.com`, rejects redirects, enforces an exact repository allowlist,
+and streams at most 5 MiB before passing bytes to Plane's normal attachment API.
+
+For an auditable attachment, pass a full commit SHA as `ref`.
+
+## Tests
+
+After building the image, run the test directory from the checkout:
+
+```bash
+docker run --rm --entrypoint python \
+  -v "$PWD/tests:/app/tests:ro" \
+  ciefa/plane-mcp-planning:v0.2.9-2 \
+  -m unittest discover -s /app/tests -v
+```
+
+The complete design, threat controls, deployment sequence, and rollback are in
+[`PRIVATE_GITHUB_ATTACHMENTS_IMPLEMENTATION_PLAN.md`](PRIVATE_GITHUB_ATTACHMENTS_IMPLEMENTATION_PLAN.md).
