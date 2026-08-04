@@ -145,20 +145,30 @@ configuration; Plane authorization remains the MCP user's authorization.
 
 Add:
 
+- `deployments/ciefa/mcp-planning/client.py`
 - `deployments/ciefa/mcp-planning/github_attachments.py`
+- `deployments/ciefa/mcp-planning/tests/test_client.py`
 - `deployments/ciefa/mcp-planning/tests/test_github_attachments.py`
 
 Change:
 
 - `server.py` to register the new tool for OAuth, header, and stdio transports.
-- `Dockerfile` to copy the new module into
-  `/app/plane_mcp/tools/github_attachments.py`.
+- `Dockerfile` to copy the client and tool overrides into the image.
 - `README.md` to document configuration, security properties, test/build, and
   deployment commands.
 
 Point the live compose build context at this versioned directory instead of
 copying the files into a second untracked overlay. The fork remains the single
 authoritative source and future rebuilds cannot silently use stale copies.
+
+Plane v1.17's MinIO presigner derives its public upload URL from the host of the
+attachment-create request. The normal internal MCP base (`http://api:8000`)
+therefore produces an unusable `http://api:8000/uploads` target. The client
+override must keep general resources on `PLANE_INTERNAL_BASE_URL` while replacing
+only `client.work_items.attachments` with a resource configured from
+`PLANE_BASE_URL`. This repairs create/upload, download, list, and delete behavior
+for both the existing public-URL tool and the new GitHub tool without routing all
+MCP traffic through the public proxy.
 
 ## 4. Error behavior
 
@@ -193,9 +203,11 @@ Unit tests must prove:
 8. Declared and streamed oversize files are rejected without a Plane upload.
 9. Redirects and representative GitHub errors are sanitized.
 10. Plane upload errors are translated consistently.
+11. General Plane resources retain the internal base while attachment resources
+    use the external base and preserve API-key or OAuth authentication.
 
 Run the existing planning tests as a regression suite. Build the production
-image and run both test modules inside that image.
+image and run all test modules inside that image.
 
 ## 6. Deployment and verification
 

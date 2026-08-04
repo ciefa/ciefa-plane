@@ -14,6 +14,12 @@ docker build -t ciefa/plane-mcp-planning:v0.2.9-2 .
 The corresponding Plane backend must include `plane.planning` and its
 `planning/0001_initial` migration before these tools are used.
 
+The client override keeps normal API traffic on `PLANE_INTERNAL_BASE_URL` but
+routes attachment endpoints through `PLANE_BASE_URL`. Plane v1.17's MinIO
+presigner derives its upload host from the incoming request, so this split makes
+the returned `/uploads` URL reachable through Plane's public proxy while
+preserving internal routing for every other MCP operation.
+
 ## Private GitHub attachment configuration
 
 `upload_work_item_attachment_from_github` requires both variables:
