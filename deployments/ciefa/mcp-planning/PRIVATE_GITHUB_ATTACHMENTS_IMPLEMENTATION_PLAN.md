@@ -163,12 +163,14 @@ authoritative source and future rebuilds cannot silently use stale copies.
 
 Plane v1.17's MinIO presigner derives its public upload URL from the host of the
 attachment-create request. The normal internal MCP base (`http://api:8000`)
-therefore produces an unusable `http://api:8000/uploads` target. The client
-override must keep general resources on `PLANE_INTERNAL_BASE_URL` while replacing
-only `client.work_items.attachments` with a resource configured from
-`PLANE_BASE_URL`. This repairs create/upload, download, list, and delete behavior
-for both the existing public-URL tool and the new GitHub tool without routing all
-MCP traffic through the public proxy.
+therefore produces an unusable `http://api:8000/uploads` target, while the public
+hostname is not hairpin-reachable from this container. The client override must
+keep general resources on `PLANE_INTERNAL_BASE_URL` while replacing only
+`client.work_items.attachments` with a resource configured from
+`PLANE_MCP_ATTACHMENT_BASE_URL` (falling back to `PLANE_BASE_URL`). Production
+uses the shared-network proxy endpoint `http://proxy`, which serves both the API
+and `/uploads`. This repairs the existing public-URL tool and the new GitHub tool
+without routing all MCP traffic through the proxy.
 
 ## 4. Error behavior
 
@@ -203,8 +205,9 @@ Unit tests must prove:
 8. Declared and streamed oversize files are rejected without a Plane upload.
 9. Redirects and representative GitHub errors are sanitized.
 10. Plane upload errors are translated consistently.
-11. General Plane resources retain the internal base while attachment resources
-    use the external base and preserve API-key or OAuth authentication.
+11. General Plane resources retain the direct internal API base while attachment
+    resources use the configured proxy base and preserve API-key or OAuth
+    authentication.
 
 Run the existing planning tests as a regression suite. Build the production
 image and run all test modules inside that image.
@@ -218,6 +221,7 @@ image and run all test modules inside that image.
    directory, use the new tag, and add:
    - `PLANE_MCP_GITHUB_TOKEN` from the deployment shell environment.
    - `PLANE_MCP_GITHUB_ALLOWED_REPOSITORIES` with the two exact repositories.
+   - `PLANE_MCP_ATTACHMENT_BASE_URL=http://proxy` on the shared Plane network.
 5. Deploy through a local wrapper that obtains the token from the authenticated
    GitHub CLI without printing or persisting it, then recreates only the MCP
    service. Do not restart Plane or Valkey.

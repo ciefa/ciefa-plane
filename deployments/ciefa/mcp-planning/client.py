@@ -26,26 +26,28 @@ def _client(base_url: str, api_key: str, access_token: str | None) -> PlaneClien
     return PlaneClient(base_url=base_url, api_key=api_key)
 
 
-def _route_attachments_externally(
+def _route_attachments_through_proxy(
     client: PlaneClient,
     *,
     api_key: str,
     access_token: str | None,
 ) -> None:
-    """Route attachment endpoints through Plane's public proxy when configured.
+    """Route attachment endpoints through Plane's reachable proxy when configured.
 
     Plane v1.17's MinIO presigner uses the incoming request host. Requests made
     to the internal API hostname therefore receive upload/download URLs rooted
     at that API container instead of the proxy's `/uploads` route. Swapping only
     the attachment resource preserves internal routing for every other API call.
     """
-    external_base_url = os.getenv("PLANE_BASE_URL", "").rstrip("/")
+    attachment_base_url = (
+        os.getenv("PLANE_MCP_ATTACHMENT_BASE_URL") or os.getenv("PLANE_BASE_URL", "")
+    ).rstrip("/")
     internal_api_base = client.config.base_path.removesuffix("/api/v1").rstrip("/")
-    if not external_base_url or external_base_url == internal_api_base:
+    if not attachment_base_url or attachment_base_url == internal_api_base:
         return
 
-    external_client = _client(external_base_url, api_key, access_token)
-    client.work_items.attachments = external_client.work_items.attachments
+    attachment_client = _client(attachment_base_url, api_key, access_token)
+    client.work_items.attachments = attachment_client.work_items.attachments
 
 
 def get_plane_client_context() -> PlaneClientContext:
@@ -68,7 +70,7 @@ def get_plane_client_context() -> PlaneClientContext:
             access_token = token
 
     client = _client(base_url, api_key, access_token)
-    _route_attachments_externally(
+    _route_attachments_through_proxy(
         client,
         api_key=api_key,
         access_token=access_token,

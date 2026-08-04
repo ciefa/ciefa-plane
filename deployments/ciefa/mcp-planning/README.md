@@ -15,10 +15,11 @@ The corresponding Plane backend must include `plane.planning` and its
 `planning/0001_initial` migration before these tools are used.
 
 The client override keeps normal API traffic on `PLANE_INTERNAL_BASE_URL` but
-routes attachment endpoints through `PLANE_BASE_URL`. Plane v1.17's MinIO
-presigner derives its upload host from the incoming request, so this split makes
-the returned `/uploads` URL reachable through Plane's public proxy while
-preserving internal routing for every other MCP operation.
+routes attachment endpoints through `PLANE_MCP_ATTACHMENT_BASE_URL` (falling
+back to `PLANE_BASE_URL`). Plane v1.17's MinIO presigner derives its upload host
+from the incoming request, so the Ciefa deployment uses the reachable internal
+proxy URL `http://proxy`. The resulting `/uploads` request is routed to MinIO
+while every non-attachment MCP operation stays on the direct API network path.
 
 ## Private GitHub attachment configuration
 
@@ -27,6 +28,7 @@ preserving internal routing for every other MCP operation.
 ```text
 PLANE_MCP_GITHUB_TOKEN=<server-side token>
 PLANE_MCP_GITHUB_ALLOWED_REPOSITORIES=ciefa/3d-echoes-of-ether,ciefa/ciefa-plane
+PLANE_MCP_ATTACHMENT_BASE_URL=http://proxy
 ```
 
 Use a fine-grained personal access token or GitHub App installation token with

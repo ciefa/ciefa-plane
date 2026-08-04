@@ -13,6 +13,7 @@ class PlaneClientRoutingTests(unittest.TestCase):
         env = {
             "PLANE_BASE_URL": "https://plane.ciefas.cafe",
             "PLANE_INTERNAL_BASE_URL": "http://api:8000",
+            "PLANE_MCP_ATTACHMENT_BASE_URL": "http://proxy",
             "PLANE_API_KEY": "test-api-key",
             "PLANE_WORKSPACE_SLUG": "echo",
         }
@@ -25,7 +26,7 @@ class PlaneClientRoutingTests(unittest.TestCase):
         self.assertEqual("echo", context.workspace_slug)
         self.assertEqual("http://api:8000/api/v1", context.client.config.base_path)
         self.assertEqual(
-            "https://plane.ciefas.cafe/api/v1",
+            "http://proxy/api/v1",
             context.client.work_items.attachments.config.base_path,
         )
         self.assertEqual(
@@ -37,6 +38,7 @@ class PlaneClientRoutingTests(unittest.TestCase):
         env = {
             "PLANE_BASE_URL": "https://plane.ciefas.cafe/",
             "PLANE_INTERNAL_BASE_URL": "http://api:8000/",
+            "PLANE_MCP_ATTACHMENT_BASE_URL": "http://proxy/",
         }
         token = AccessToken(
             token="oauth-access-token",
@@ -54,7 +56,7 @@ class PlaneClientRoutingTests(unittest.TestCase):
         self.assertEqual("echo", context.workspace_slug)
         self.assertEqual("http://api:8000/api/v1", context.client.config.base_path)
         self.assertEqual(
-            "https://plane.ciefas.cafe/api/v1",
+            "http://proxy/api/v1",
             context.client.work_items.attachments.config.base_path,
         )
         self.assertEqual(
@@ -79,6 +81,24 @@ class PlaneClientRoutingTests(unittest.TestCase):
         self.assertIs(
             context.client.work_items.attachments.config,
             context.client.config,
+        )
+
+    def test_public_base_is_the_attachment_fallback(self):
+        env = {
+            "PLANE_BASE_URL": "https://plane.example.com",
+            "PLANE_INTERNAL_BASE_URL": "http://api:8000",
+            "PLANE_API_KEY": "test-api-key",
+            "PLANE_WORKSPACE_SLUG": "echo",
+        }
+        with (
+            patch.dict(os.environ, env, clear=True),
+            patch.object(client, "get_access_token", return_value=None),
+        ):
+            context = client.get_plane_client_context()
+
+        self.assertEqual(
+            "https://plane.example.com/api/v1",
+            context.client.work_items.attachments.config.base_path,
         )
 
 
