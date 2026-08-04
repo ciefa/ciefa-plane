@@ -117,6 +117,9 @@ network request.
   or request headers.
 - Infer MIME type from GitHub's response when useful, otherwise from the final
   attachment filename, otherwise use `application/octet-stream`.
+- Normalize textual source formats to `text/plain`. Plane v1.17's attachment
+  allowlist accepts `text/plain` but rejects common source MIME types including
+  `text/markdown` and `application/json`.
 - Upload only after the complete bounded response is available.
 - Do not cache repository content or credentials on disk.
 

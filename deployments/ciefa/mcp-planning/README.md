@@ -28,6 +28,8 @@ only `Contents: read` on the listed repositories. Never place the token in a
 tool argument, source URL, committed file, image layer, or log. The tool targets
 only `api.github.com`, rejects redirects, enforces an exact repository allowlist,
 and streams at most 5 MiB before passing bytes to Plane's normal attachment API.
+Textual source formats are uploaded as `text/plain` because Plane v1.17 rejects
+otherwise-correct types such as `text/markdown` and `application/json`.
 
 For an auditable attachment, pass a full commit SHA as `ref`.
 

@@ -19,6 +19,15 @@ _HTTP_TIMEOUT = (10, 60)
 _UPLOAD_SIZE_LIMIT = 5 * 1024 * 1024
 _STREAM_CHUNK_SIZE = 64 * 1024
 _REPOSITORY_PART = re.compile(r"^[A-Za-z0-9_.-]+$")
+_PLAIN_TEXT_APPLICATION_TYPES = frozenset(
+    {
+        "application/json",
+        "application/toml",
+        "application/xml",
+        "application/x-yaml",
+        "application/yaml",
+    }
+)
 
 
 def _validate_repository(repository: str) -> tuple[str, str, str]:
@@ -237,8 +246,20 @@ def _content_type(github_content_type: str, filename: str) -> str:
         or github_content_type == "application/octet-stream"
         or github_content_type.startswith("application/vnd.github")
     ):
-        return mimetypes.guess_type(filename)[0] or "application/octet-stream"
-    return github_content_type
+        inferred_content_type = (
+            mimetypes.guess_type(filename)[0] or "application/octet-stream"
+        )
+    else:
+        inferred_content_type = github_content_type
+
+    # Plane v1.17 accepts text/plain for textual attachments but rejects common
+    # source-document types such as text/markdown and application/json.
+    if (
+        inferred_content_type.startswith("text/")
+        or inferred_content_type in _PLAIN_TEXT_APPLICATION_TYPES
+    ):
+        return "text/plain"
+    return inferred_content_type
 
 
 def _attachment_to_dict(attachment: Any) -> dict[str, Any]:

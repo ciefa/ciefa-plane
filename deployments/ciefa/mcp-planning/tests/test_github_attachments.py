@@ -191,7 +191,7 @@ class GitHubAttachmentToolTests(unittest.IsolatedAsyncioTestCase):
         upload = self.attachments.calls[0]
         self.assertEqual(b"implementation plan", upload["file_bytes"])
         self.assertEqual("12-echo-37-implementation-plan.md", upload["name"])
-        self.assertEqual("text/markdown", upload["content_type"])
+        self.assertEqual("text/plain", upload["content_type"])
         self.assertEqual("echo", upload["workspace_slug"])
         self.assertEqual(PROJECT_ID, upload["project_id"])
         self.assertEqual(WORK_ITEM_ID, upload["work_item_id"])
@@ -214,6 +214,21 @@ class GitHubAttachmentToolTests(unittest.IsolatedAsyncioTestCase):
                 github_attachments._fetch_github_file(REPOSITORY, REF, PATH)
         self.assertTrue(response.closed)
         self.assertEqual([], self.attachments.calls)
+
+    def test_plane_compatible_content_type_normalizes_textual_sources(self):
+        self.assertEqual(
+            "text/plain", github_attachments._content_type("text/markdown", "plan.md")
+        )
+        self.assertEqual(
+            "text/plain",
+            github_attachments._content_type(
+                "application/vnd.github.raw+json", "data.json"
+            ),
+        )
+        self.assertEqual(
+            "application/pdf",
+            github_attachments._content_type("application/pdf", "plan.pdf"),
+        )
 
     def test_repository_path_is_url_encoded(self):
         response = FakeResponse([b"plan"], headers={"Content-Type": "text/markdown"})
